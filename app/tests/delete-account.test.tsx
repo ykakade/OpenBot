@@ -179,12 +179,26 @@ async function answer(
       status: server.deleting ? "deleting" : "none",
       blockers: server.deleting ? [] : server.blockers,
     });
+  if (path === `${DELETION}/cancel` && method === "POST")
+    return problem(
+      409,
+      "ACCOUNT_DELETION_UNDER_WAY",
+      "Your account is already being deleted, so it can't be cancelled.",
+    );
   if (path === DELETION && method === "POST") {
     const key = headers.get("idempotency-key");
     RequestAccountDeletionHeader.parse({ "Idempotency-Key": key });
-    // Exactly the two fields: nothing asks for a wait, or for skipping one.
+    // The spec's fields and nothing else.
     const sent = RequestAccountDeletionBody.strict().parse(body);
     deletions.push({ body, key });
+    // As the server answers an app from before deleting was immediate (its Delete in 14 days sent
+    // no `immediate`): refused, and nothing deleted.
+    if ((sent as { immediate?: boolean }).immediate !== true)
+      return problem(
+        422,
+        "ACCOUNT_DELETION_NOT_CONFIRMED",
+        "Update OpenBot to delete your account. Deleting is now immediate.",
+      );
     const refusal = server.refuse;
     server.refuse = null;
     if (refusal === "reauthenticate")
@@ -248,7 +262,7 @@ async function answer(
   )
     return problem(
       403,
-      "ACCOUNT_BEING_DELETED",
+      "ACCOUNT_PENDING_DELETION",
       "Your account is being deleted.",
     );
   if (path === "/api/v2/organizations/default/deployment")
@@ -346,6 +360,10 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  // The deprecated cancelAccountDeletion is never called: there is nothing to cancel.
+  expect(requests.filter((one) => one.endsWith(`${DELETION}/cancel`))).toEqual(
+    [],
+  );
   cleanup();
   forgetBeingDeleted();
   queryClient.clear();
@@ -555,7 +573,7 @@ describe("deleting your account", () => {
     expect(deletions).toEqual([]);
   });
 
-  test("Settings' Delete account opens the dialog and sends nothing; confirming deletes at once with exactly the two fields, then signs out to sign-in", async () => {
+  test("Settings' Delete account opens the dialog and sends nothing; confirming deletes at once with the email, the phrase and immediate, then signs out to sign-in", async () => {
     const app = await open();
     const { dialog, remove, email, phrase } = await openDialog(app);
     expect(deletions).toEqual([]);
@@ -575,6 +593,7 @@ describe("deleting your account", () => {
     expect(deletions[0]?.body).toEqual({
       confirmEmail: "Dana@Example.com",
       confirmPhrase: "Delete my account",
+      immediate: true,
     });
     expect(deletions[0]?.key).toMatch(/^[0-9a-f]{32}$/);
     expect(requests).toContain("POST /api/auth/sign-out");
@@ -606,6 +625,7 @@ describe("deleting your account", () => {
     expect(deletions[1]?.body).toEqual({
       confirmEmail: EMAIL,
       confirmPhrase: PHRASE,
+      immediate: true,
     });
   });
 
@@ -835,6 +855,7 @@ describe("deleting your account", () => {
     expect(deletions[0]?.body).toEqual({
       confirmEmail: EMAIL,
       confirmPhrase: PHRASE,
+      immediate: true,
     });
     expect(requests).toContain("POST /api/auth/sign-out");
   });

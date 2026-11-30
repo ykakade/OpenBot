@@ -29,7 +29,7 @@ export const accountDeletionKeys = {
 export const DELETE_PHRASE = "delete my account";
 
 export {
-  ACCOUNT_BEING_DELETED,
+  ACCOUNT_PENDING_DELETION,
   beingDeletedRefusal,
 } from "./being-deleted";
 

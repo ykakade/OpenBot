@@ -1,7 +1,7 @@
 /**
  * The person's account being deleted, found out while the app is open: a deletion they confirmed
  * stopped partway and is still finishing, so every request but reading the deletion and sending it
- * again is refused ACCOUNT_BEING_DELETED. From then the app shows only the page that says so
+ * again is refused ACCOUNT_PENDING_DELETION. From then the app shows only the page that says so
  * (`BeingDeletedGate`), which offers to finish deleting it now, and Sign out.
  *
  * On a load the router finds it out instead (routes/_authed.tsx, lib/error-reporting.tsx).
@@ -17,8 +17,11 @@ export const accountDeletionDeps = {
   openSignIn: () => window.location.assign("/sign"),
 };
 
-/** The API's code for every request from somebody whose account is still being deleted. */
-export const ACCOUNT_BEING_DELETED = "ACCOUNT_BEING_DELETED";
+/**
+ * The API's code for every request from somebody whose account is still being deleted. Its name is
+ * from when a deletion waited 14 days; kept so the apps from then still read it.
+ */
+export const ACCOUNT_PENDING_DELETION = "ACCOUNT_PENDING_DELETION";
 
 /**
  * Whether a failure is the API saying the person's account is being deleted. An answer, not a
@@ -32,7 +35,7 @@ export function beingDeletedRefusal(error: unknown): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
-    (error as { code?: unknown }).code === ACCOUNT_BEING_DELETED
+    (error as { code?: unknown }).code === ACCOUNT_PENDING_DELETION
   );
 }
 

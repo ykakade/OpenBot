@@ -54,7 +54,7 @@ export const reauthenticationDeps = {
   origin: () => window.location.origin,
   /**
    * What the sign-in screen offers, asked as nobody is: on the being-deleted page every signed-in
-   * read but the person's own is refused (ACCOUNT_BEING_DELETED), and the sign-in screen's is
+   * read but the person's own is refused (ACCOUNT_PENDING_DELETION), and the sign-in screen's is
    * anybody's.
    */
   signInOptionsAsNobody: async () => {

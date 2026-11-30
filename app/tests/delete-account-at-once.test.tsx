@@ -29,8 +29,9 @@ import { settleReactWork } from "./settle-react-work";
  * REGRESSION: deleting an account deletes it at once (David, 30 Nov: "delete it immediately, do not
  * wait or archive or soft delete"). Settings offered a 14-day wait: its section said "You have 14
  * days to change your mind", and its dialog had two buttons, Delete now (which sent `immediate`) and
- * Delete in 14 days. Now the section says it happens right away, and the dialog has one button that
- * deletes, Delete account, which sends exactly the email address and the phrase the person typed.
+ * Delete in 14 days (which sent none). Now the section says it happens right away, and the dialog
+ * has one button that deletes, Delete account, which sends the email address and the phrase the
+ * person typed, always with `immediate` (the server refuses a request without it).
  *
  * Only what both the old and the new app have is used here (the section, the shell, the client), so
  * the same file runs against both: red on the old, green on the new.
@@ -140,7 +141,7 @@ afterAll(async () => {
   setCurrentOrganization("default");
 });
 
-test("Settings deletes the account at once: no 14 days, one Delete account, and only the email and the phrase are sent", async () => {
+test("Settings deletes the account at once: no 14 days, one Delete account, and it sends the email, the phrase and immediate", async () => {
   await signedInUser(queryClient);
   const rootRoute = createRootRoute({ component: () => <Outlet /> });
   const router = createRouter({
@@ -202,9 +203,10 @@ test("Settings deletes the account at once: no 14 days, one Delete account, and 
   await person.click(remove);
 
   await waitFor(() => expect(sent).toHaveLength(1));
-  // Exactly what the person typed, and nothing that asks for a wait or skips one.
+  // What the person typed, and immediate: never a request the server reads as a wait.
   expect(sent[0]).toEqual({
     confirmEmail: EMAIL,
     confirmPhrase: "delete my account",
+    immediate: true,
   });
 });

@@ -28,6 +28,9 @@ export function requestAccountDeletionMutationOptions(
         {
           confirmEmail: input.confirmEmail.trim(),
           confirmPhrase: input.confirmPhrase.trim(),
+          // Always: deleting is immediate. The server refuses a request without it, which is how
+          // an app from before (whose Delete in 14 days sent none) is told to update.
+          immediate: true,
         },
         { "Idempotency-Key": idempotencyKey() },
         { fallback: REQUEST_FALLBACK },
