@@ -105,7 +105,8 @@ test("only the caller's own organizations, invitations and account deletion sit 
   expect(Object.keys(spec().paths)).toContain(
     "/api/v2/people/me/account-deletion",
   );
-  expect(Object.keys(spec().paths)).toContain(
+  // Deleting an account happens at once: there is nothing to cancel.
+  expect(Object.keys(spec().paths)).not.toContain(
     "/api/v2/people/me/account-deletion/cancel",
   );
   const broken = spec();

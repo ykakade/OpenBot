@@ -28,7 +28,6 @@ const OUTSIDE_AN_ORGANIZATION = [
   "/api/v2/people/me/invitations/{invitationId}/accept",
   "/api/v2/people/me/invitations/{invitationId}/decline",
   "/api/v2/people/me/account-deletion",
-  "/api/v2/people/me/account-deletion/cancel",
 ];
 const WRITE_METHODS = ["post", "put", "patch", "delete"];
 const METHODS = ["get", "head", "options", "trace", ...WRITE_METHODS];

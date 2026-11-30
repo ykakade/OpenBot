@@ -17,6 +17,4 @@ export interface RequestAccountDeletionRequest {
    * @pattern ^[^\x00]*$
    */
   confirmPhrase: string;
-  /** true deletes the account now instead of after the wait, and it can't be cancelled. */
-  immediate?: boolean;
 }

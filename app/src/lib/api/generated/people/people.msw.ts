@@ -12,17 +12,16 @@ import type {
   AcceptServiceTermsRequest,
   AccountDeletion,
   AdvanceOnboardingRequest,
-  CancelledAccountDeletion,
   CompanySignIn,
   CompanySignInTicket,
   CreateCompanySignInTicketRequest,
+  DeletedAccount,
   GetPersonResponse,
   OnboardingResponse,
   PersonPage,
   PersonResponse,
   Preferences,
   RequestAccountDeletionRequest,
-  ScheduledAccountDeletion,
   ServiceTerms,
   StandingInstructions,
   UpdatePersonRequest,
@@ -217,15 +216,9 @@ export const getGetAccountDeletionResponseMock = (): AccountDeletion => ({
   ],
 });
 
-export const getRequestAccountDeletionResponseMock =
-  (): ScheduledAccountDeletion => ({
-    status: "scheduled",
-    requestedAt: "2026-11-25T10:00:00.000Z",
-    deleteAfter: "2026-12-09T10:00:00.000Z",
-  });
-
-export const getCancelAccountDeletionResponseMock =
-  (): CancelledAccountDeletion => ({ status: "none" });
+export const getRequestAccountDeletionResponseMock = (): DeletedAccount => ({
+  status: "deleted",
+});
 
 export const getListPeopleMockHandler = (
   overrideResponse?:
@@ -753,12 +746,12 @@ export const getGetAccountDeletionMockHandler = (
 
 export const getRequestAccountDeletionMockHandler = (
   overrideResponse?:
-    | ScheduledAccountDeletion
+    | DeletedAccount
     | ((
         info: Parameters<
           HttpResponseResolver<PathParams, RequestAccountDeletionRequest>
         >[0],
-      ) => Promise<ScheduledAccountDeletion> | ScheduledAccountDeletion),
+      ) => Promise<DeletedAccount> | DeletedAccount),
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, RequestAccountDeletionRequest>(
@@ -774,30 +767,6 @@ export const getRequestAccountDeletionMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getRequestAccountDeletionResponseMock(),
-        { status: 202 },
-      );
-    },
-    options,
-  );
-};
-
-export const getCancelAccountDeletionMockHandler = (
-  overrideResponse?:
-    | CancelledAccountDeletion
-    | ((
-        info: Parameters<HttpResponseResolver>[0],
-      ) => Promise<CancelledAccountDeletion> | CancelledAccountDeletion),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/api/v2/people/me/account-deletion/cancel",
-    async (info: Parameters<HttpResponseResolver>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getCancelAccountDeletionResponseMock(),
         { status: 200 },
       );
     },
@@ -822,5 +791,4 @@ export const getPeopleMock = () => [
   getCreateCompanySignInTicketMockHandler(),
   getGetAccountDeletionMockHandler(),
   getRequestAccountDeletionMockHandler(),
-  getCancelAccountDeletionMockHandler(),
 ];
