@@ -24,6 +24,7 @@ import type {
   RequestAccountDeletionRequest,
   ServiceTerms,
   StandingInstructions,
+  UnexpectedErrorResponse,
   UpdatePersonRequest,
   UpdatePreferencesRequest,
 } from "../model";
@@ -773,6 +774,27 @@ export const getRequestAccountDeletionMockHandler = (
     options,
   );
 };
+
+export const getCancelAccountDeletionMockHandler = (
+  overrideResponse?:
+    | UnexpectedErrorResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<UnexpectedErrorResponse> | UnexpectedErrorResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/v2/people/me/account-deletion/cancel",
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      if (typeof overrideResponse === "function") {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 200 });
+    },
+    options,
+  );
+};
 export const getPeopleMock = () => [
   getListPeopleMockHandler(),
   getGetPersonMockHandler(),
@@ -791,4 +813,5 @@ export const getPeopleMock = () => [
   getCreateCompanySignInTicketMockHandler(),
   getGetAccountDeletionMockHandler(),
   getRequestAccountDeletionMockHandler(),
+  getCancelAccountDeletionMockHandler(),
 ];

@@ -12,6 +12,7 @@ export * from "./accountDeletionNotConfirmedResponse";
 export * from "./accountDeletionProblem";
 export * from "./accountDeletionSignInOnlyResponse";
 export * from "./accountDeletionStatus";
+export * from "./accountDeletionUnderWayResponse";
 export * from "./addConversationMemberRequest";
 export * from "./addedConversationMember";
 export * from "./adminOnlyResponse";
