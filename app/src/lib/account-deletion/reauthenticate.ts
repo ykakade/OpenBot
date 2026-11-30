@@ -53,8 +53,9 @@ export const reauthenticationDeps = {
     authClient.signIn.social(input as never) as Promise<Started>,
   origin: () => window.location.origin,
   /**
-   * What the sign-in screen offers, asked as nobody is: on the pending page every signed-in read but
-   * the person's own is refused (ACCOUNT_PENDING_DELETION), and the sign-in screen's is anybody's.
+   * What the sign-in screen offers, asked as nobody is: on the being-deleted page every signed-in
+   * read but the person's own is refused (ACCOUNT_BEING_DELETED), and the sign-in screen's is
+   * anybody's.
    */
   signInOptionsAsNobody: async () => {
     const body = await getDeployment(DEPLOYMENT_ORGANIZATION, {
