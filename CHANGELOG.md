@@ -8,6 +8,11 @@ Newest first. `Unreleased` is what is on `main` and not yet tagged.
 
 ## Unreleased
 
+- **Delete your account from OpenBot Mobile.** Account, then Delete account: type your email address
+  and "delete my account". The account goes in 14 days, or at once with Delete now, as in the web
+  app. A sign-in older than ten minutes is asked for again first. Somebody who signs in again before
+  the account goes sees when it goes and can cancel. The App Store asks that an account can be
+  deleted in the app it can be made in.
 - **OpenBot Mobile draws the cards a Bot answers with.** Charts, tables, records, metrics,
   checklists, notices, quotations and activity reports appear in the conversation on the phone as
   they do in the web app, as the Bot writes them. The questions a Bot asks with a card (approval,
